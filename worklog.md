@@ -715,13 +715,23 @@ cobblestone is located near the aimed cell.
   failures), `RecipeParityTest` (25 recipes / 176 ids, zero failures), and
   `ProtocolFuzzTest` (8,209 int + 4,105 long round-trips / 8 malformed cases,
   zero failures).
-- Not yet verified at this checkpoint: TeaVM/browser build, the Playwright
-  `pause-options.spec.ts` flow, CI, and deployed bytes. This worktree does not
-  contain `sources/libs/minecraft-26.1.2.jar` or `node_modules`; the available
-  local runtime is JDK 25 while the CI build uses JDK 26. No commit hash or CI
-  run ID exists yet at the time of this entry. Implementation commit
-  `a4cc69e49088c9ab3bcacf9563161a799009ec49` was created after the entry was
-  first recorded; it is not pushed yet. The next step is to push both the
-  implementation and this hash update, run the supported build/e2e validation
-  in CI, correct any failures, then record the run result and live-site
-  verification here.
+- Commits: `a4cc69e49088c9ab3bcacf9563161a799009ec49`
+  (`perf: wire render-distance settings into section rendering`) and
+  `2e66bbb47e30d0c92711fa0255e04ded5d41ecbc`
+  (`docs: record render-distance implementation hash`) were pushed to `main`.
+  `git ls-remote origin refs/heads/main` confirmed remote `main` at
+  `2e66bbb47e30d0c92711fa0255e04ded5d41ecbc`.
+- CI is still unverified. The latest visible Build & Deploy run is
+  `41387848982`, for the previous commit `00dcc20606089703c51bd93063fe62268b5dcdf2`
+  (success); no workflow run is listed for either commit above. Attempting
+  `gh workflow run ci.yml --ref main` returned HTTP 403, "Resource not
+  accessible by integration". The Actions permissions endpoint returned the
+  same 403. This is a permissions limitation, not a reported build/test
+  failure; do not claim this change is CI-green or deployed.
+- The TeaVM/browser build, Playwright `pause-options.spec.ts` flow, and live
+  deployed bytes therefore remain unverified. The local worktree does not
+  contain `sources/libs/minecraft-26.1.2.jar` or `node_modules`; its runtime is
+  JDK 25 while the CI build uses JDK 26. Next step: a repository user with
+  Actions permissions must dispatch/enable the Build & Deploy workflow for the
+  pushed `main` commit; then fix any failures and verify the resulting live
+  bytes before marking the task complete.
