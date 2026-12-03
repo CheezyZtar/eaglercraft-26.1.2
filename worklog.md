@@ -676,3 +676,49 @@ retry re-pins the camera and verifies the crosshair (face 'up', aim
 settled, target != feet cell) before a wide right-press, success is
 verified by the edits counter + stack consumption, and the placed
 cobblestone is located near the aimed cell.
+
+## Task 12 - FPS-focused video settings and render-distance culling (2026-12-03)
+
+- The user redirected the request to an "FPS client". Interpreted this as
+  framerate/performance settings, not multiplayer cheats. No combat automation,
+  reach manipulation, hitbox changes, or attribute changes were added.
+- Root cause / prior state: the Options grid exposed "Video Settings" as a
+  disabled button. `Options.renderDistance` already loaded and persisted through
+  `EaglerProfile`, but no rendering code read it, so changing the value could
+  not reduce scene work.
+- `sources/teavm/java/net/minecraft/client/gui/screens/options/OptionsScreen.java`:
+  activated the Video Settings grid entry and routed it to the new screen.
+- `sources/teavm/java/net/minecraft/client/gui/screens/options/VideoSettingsScreen.java`:
+  added a render-distance slider (2-16 chunks) using the existing slider widget
+  and profile persistence path. It returns to the parent Options screen with
+  Done or Escape.
+- `sources/teavm/java/net/minecraft/client/renderer/LevelRenderer.java`:
+  before drawing section meshes, derives the camera's section coordinates and
+  skips meshes outside the selected horizontal square radius. Meshes remain
+  cached, so increasing the setting or moving the camera can make them visible
+  again without rebuilding.
+- `sources/teavm/java/net/minecraft/client/renderer/SectionRenderDistance.java`
+  contains the pure visibility predicate; `tests/geometry/SectionRenderDistanceTest.java`
+  covers the center, inclusive radius edges, out-of-range sections, negative
+  section coordinates, and invalid negative radius.
+- `.github/workflows/ci.yml` now compiles/runs that JVM test in `geometry-unit`.
+  `tests/e2e/pause-options.spec.ts` now navigates into Video Settings, locates
+  the slider through telemetry, selects 4 chunks, and asserts the resulting
+  `profile.renderDist` localStorage value. `docs/E2E.md` and
+  `docs/IMPLEMENTATION-COVERAGE.md` describe the new behavior; the Java source
+  count there is updated from 411 to 413.
+- Verification performed locally: `git diff --check` passed. The full standalone
+  JVM geometry/parity command passed all six programs:
+  `FaceTablesTest` (six face geometry invariants), `SectionRenderDistanceTest`
+  (all visibility bounds), `RegistryParityTest` (159 blocks / 1,144 vanilla
+  fields / 192 textures, zero failures), `PhysicsParityTest` (7 canaries, zero
+  failures), `RecipeParityTest` (25 recipes / 176 ids, zero failures), and
+  `ProtocolFuzzTest` (8,209 int + 4,105 long round-trips / 8 malformed cases,
+  zero failures).
+- Not yet verified at this checkpoint: TeaVM/browser build, the Playwright
+  `pause-options.spec.ts` flow, CI, and deployed bytes. This worktree does not
+  contain `sources/libs/minecraft-26.1.2.jar` or `node_modules`; the available
+  local runtime is JDK 25 while the CI build uses JDK 26. No commit hash or CI
+  run ID exists yet. The next step is to run the supported build/e2e validation
+  in CI, correct any failures, then record the commit, run result, and live-site
+  verification here.

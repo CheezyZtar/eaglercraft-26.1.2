@@ -25,18 +25,18 @@ class/member names), so Vineflower 1.10.1 needs no remapping step. The
 
 ## 2. Implementation status: a substantial subset, deliberately honest
 
-The port is **411 Java files** against 6,882 decompiled - roughly 6% of
+The port is **413 Java files** against 6,882 decompiled - roughly 6% of
 the vanilla class count, but the classes chosen are the ones a browser
 single-player/multiplayer client needs first. Per system:
 
 | System | Status | Where |
 | --- | --- | --- |
 | Window/shell, GL4ES-style WebGL2 context | done | `internal/teavm/*`, `PlatformOpenGL` |
-| Title screen, options, world select/create, multiplayer screens | done | `client/gui/screens/*` |
+| Title screen, options (including live render-distance video setting), world select/create, multiplayer screens | done | `client/gui/screens/*` |
 | Panorama (26.x face-array renderer, 2.0 deg/s vanilla spin) | done | `adapter/PanoramaRenderer` |
 | World storage: level blobs, DataFixerUpper upgrades | done | `world/level/storage`, `util/datafix` |
 | World gen (single-dimension overworld terrain, trees) | done (subset) | `ClientLevel` generator |
-| Chunk meshing (vanilla FaceInfo tables, face culling, section rebuild) | done | `LevelRenderer`, `FaceTables` |
+| Chunk meshing (vanilla FaceInfo tables, face culling, section rebuild, render-distance draw culling) | done | `LevelRenderer`, `FaceTables`, `SectionRenderDistance` |
 | Movement physics (fixed 20 TPS, 0.216 b/tick walk invariant) | done | `LocalPlayer`, `Entity` |
 | Block breaking/placing, hit outline, destroy stages | done | `LevelRenderer`, `MultiPlayerGameMode` |
 | Survival inventory + creative picker screens | done | `Inventory`, `CreativeModeInventoryScreen` |
@@ -57,7 +57,7 @@ existing entity walk).
 
 | Layer | Runtime | What it locks | Files |
 | --- | --- | --- | --- |
-| JVM unit (CI job `geometry-unit`) | ~25 s incl. checkout | face geometry invariants vs the decompile (corners, planes, winding, UV, packing) + decompile-canary parity for the block registry (159 blocks), movement constants (gravity/jump/friction/accel/fly/walk), the generated recipe table (structure + vanilla truths) and seeded wire-codec fuzz (12k+ round-trips, differential encoder, malformed-input rejection) | `tests/geometry/*Test.java` (5 tests) |
+| JVM unit (CI job `geometry-unit`) | ~25 s incl. checkout | face geometry invariants vs the decompile (corners, planes, winding, UV, packing) + render-distance visibility bounds + decompile-canary parity for the block registry (159 blocks), movement constants (gravity/jump/friction/accel/fly/walk), the generated recipe table (structure + vanilla truths) and seeded wire-codec fuzz (12k+ round-trips, differential encoder, malformed-input rejection) | `tests/geometry/*Test.java` (6 tests) |
 | Playwright e2e (21 specs, 53 tests, CI shard 3×) | the deploy gate | boot, title/worlds/options screens, world entry, HUD, movement tick clock, dig/place mechanics, the six-face placement culling matrix + section-border remesh + real right-click path, creative world creation through the real UI + vanilla flight rules + instant break, save-quit + full-reload persistence round trip, seeded input-chaos fuzz with per-round crash/NaN/responsiveness invariants, inventory + creative picker, crafting recipes, sky cycle, multiplayer navigation, gateway protocol, WebGL context, VBO plane invariants incl. hole walls | `tests/e2e/*.spec.ts` |
 | Production probes (manual, after deploys) | minutes | live-site panorama spin, walk b/tick vs vanilla, mesh x-rays via `debugMesh`, screenshots with cull on/off | `scripts/probe_*.mjs` |
 

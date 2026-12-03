@@ -128,7 +128,16 @@ public class LevelRenderer {
                 WorldGlRenderer.bindState(gl);
 
                 JSObject atlas = WorldTextures.texture();
+                int centerSectionX = ((int) Math.floor(eyeX)) >> ClientLevel.SECTION_SHIFT;
+                int centerSectionZ = ((int) Math.floor(eyeZ)) >> ClientLevel.SECTION_SHIFT;
+                int renderDistance = minecraft.getOptions().getRenderDistance();
                 for (Map.Entry<Long, Mesh> e : meshes.entrySet()) {
+                        long sectionKey = e.getKey().longValue();
+                        if (!SectionRenderDistance.contains(
+                                        BlockPos.getX(sectionKey), BlockPos.getZ(sectionKey),
+                                        centerSectionX, centerSectionZ, renderDistance)) {
+                                continue;
+                        }
                         Mesh mesh = e.getValue();
                         if (mesh == null || mesh.vbo == null || mesh.vertices <= 0) {
                                 continue;

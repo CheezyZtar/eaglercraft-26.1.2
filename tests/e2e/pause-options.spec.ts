@@ -125,8 +125,46 @@ test.describe('pause menu, options and world persistence', () => {
     expect(optionIds, 'the in-world Options header must carry the difficulty button').toContain('difficultycycle');
     expect(optionIds, 'the Options header must carry the FOV slider').toContain('fovslider');
     expect(optionIds, 'the Options grid must carry the Accessibility sub-screen button').toContain('accessibility');
+    expect(optionIds, 'the Options grid must carry the Video Settings button').toContain('videosettings');
     expect(optionIds, 'the Options footer must carry Done').toContain('done');
     await attachMilestoneScreenshot(page, testInfo, '03-options-screen');
+
+    // ── Video Settings -> live render-distance control ──
+    await clickBridgeButton(page, 'videosettings', 'the Options grid must expose Video Settings');
+    const videoState = await waitForTelemetry(page, 15_000, (t) =>
+      t.screen.includes('VideoSettingsScreen'));
+    expect(
+      videoState?.screen.includes('VideoSettingsScreen'),
+      `clicking Video Settings must open its screen (last: ${JSON.stringify(videoState)})`,
+    ).toBe(true);
+    expect(
+      (videoState?.buttons ?? []).map((b) => b.id),
+      'Video Settings must expose the render-distance slider',
+    ).toContain('renderdistance');
+
+    const renderDistanceSlider = await getButtonCssCoords(page, 'renderdistance');
+    expect(renderDistanceSlider, 'Video Settings must expose the render-distance slider').not.toBeNull();
+    const distanceValue = 4;
+    const distanceProgress = (distanceValue - 2) / (16 - 2);
+    const distanceOffset = 4 + distanceProgress * (renderDistanceSlider!.button.w - 8);
+    const distanceCssX =
+      renderDistanceSlider!.cssX -
+      (renderDistanceSlider!.button.w / 2) * renderDistanceSlider!.guiScale +
+      distanceOffset * renderDistanceSlider!.guiScale;
+    await page.mouse.move(distanceCssX, renderDistanceSlider!.cssY);
+    await page.waitForTimeout(100);
+    await page.mouse.click(distanceCssX, renderDistanceSlider!.cssY);
+    expect(
+      await page.evaluate(() => {
+        const key = Object.keys(window.localStorage).find((candidate) =>
+          candidate.endsWith('.profile.renderDist'),
+        );
+        return key ? window.localStorage.getItem(key) : null;
+      }),
+      'the render-distance setting must persist to the browser profile',
+    ).toBe(String(distanceValue));
+    await clickBridgeButton(page, 'done', 'Video Settings must expose Done');
+    await waitForTelemetry(page, 15_000, (t) => t.screen.includes('OptionsScreen'));
 
     // ── Accessibility... -> the menuBackgroundBlurriness slider ──
     await clickBridgeButton(page, 'accessibility', 'the Options grid must expose a clickable Accessibility button');
