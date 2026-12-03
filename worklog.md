@@ -719,6 +719,9 @@ cobblestone is located near the aimed cell.
   `pause-options.spec.ts` flow, CI, and deployed bytes. This worktree does not
   contain `sources/libs/minecraft-26.1.2.jar` or `node_modules`; the available
   local runtime is JDK 25 while the CI build uses JDK 26. No commit hash or CI
-  run ID exists yet. The next step is to run the supported build/e2e validation
-  in CI, correct any failures, then record the commit, run result, and live-site
+  run ID exists yet at the time of this entry. Implementation commit
+  `a4cc69e49088c9ab3bcacf9563161a799009ec49` was created after the entry was
+  first recorded; it is not pushed yet. The next step is to push both the
+  implementation and this hash update, run the supported build/e2e validation
+  in CI, correct any failures, then record the run result and live-site
   verification here.
